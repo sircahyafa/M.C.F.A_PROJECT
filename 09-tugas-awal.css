@@ -1,0 +1,291 @@
+/* ═══ TUGAS AWAL MC FATHUL ADZIM — kartu program awal (teal · emas), terpisah dari Kegiatan Sehari-hari (biru) ═══
+   Aturan anti-bug checklist: TIDAK ada transform pada kartu/baris, TIDAK ada "transition: all", tinggi baris tetap (tanpa pergeseran),
+   animasi hanya pada ikon centang (.ta-cb), area sentuh ≥ 46 px, tidak ada efek :active pada kartu induk. */
+.ta-card{
+  --ta-a:#0f766e; --ta-a2:#14b8a6; --ta-deep:#042f2e; --ta-gold:#fcd34d; --ta-ink:#064e3b;
+  position:relative; border-radius:24px; overflow:hidden; text-align:left;
+  background:linear-gradient(145deg,#042f2e 0%,#0b5d57 42%,#0f766e 72%,#2dd4bf 130%);
+  border:1px solid rgba(94,234,212,.30);
+  box-shadow:0 8px 28px rgba(4,47,46,.22),0 2px 0 rgba(255,255,255,.10) inset;
+}
+.ta-card::before{content:'';position:absolute;top:-34px;right:-26px;width:150px;height:150px;border-radius:50%;background:rgba(252,211,77,.16);filter:blur(28px);pointer-events:none}
+.ta-card::after{content:'';position:absolute;bottom:-26px;left:-18px;width:110px;height:110px;border-radius:50%;background:rgba(0,0,0,.14);filter:blur(20px);pointer-events:none}
+.ta-card button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ta-card button:focus-visible{outline:2px solid var(--ta-gold);outline-offset:2px}
+
+/* kepala kartu (ringkas: tidak mendorong Kegiatan Sehari-hari terlalu jauh) */
+.ta-head{position:relative;z-index:2;display:flex;align-items:flex-start;gap:12px;width:100%;padding:14px 14px 8px;background:none;border:0;cursor:pointer;color:#fff;text-align:left;user-select:none}
+.ta-ico{flex:0 0 52px;width:52px;height:52px;border-radius:15px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);box-shadow:0 4px 14px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.25)}
+.ta-ico .mi{width:26px;height:26px;color:var(--ta-gold);fill:currentColor}
+.ta-htxt{flex:1;min-width:0;display:flex;flex-direction:column}
+.ta-mono{font-size:8px;font-weight:800;letter-spacing:2px;color:rgba(255,255,255,.68);text-transform:uppercase;margin-bottom:3px}
+.ta-title{font-size:16px;font-weight:800;line-height:1.18;letter-spacing:-.2px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.25)}
+.ta-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.ta-chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.24);border-radius:20px;padding:2px 9px;font-size:10px;font-weight:800;letter-spacing:.3px;color:#fff}
+.ta-chip.ta-st-live{background:rgba(110,231,183,.22);border-color:rgba(110,231,183,.5);color:#d1fae5}
+.ta-chip.ta-st-ended{background:rgba(148,163,184,.28);border-color:rgba(148,163,184,.55);color:#e2e8f0}
+.ta-chip:nth-child(1){background:rgba(252,211,77,.22);border-color:rgba(252,211,77,.45);color:#fef3c7}
+.ta-phase{display:block;margin-top:6px;font-size:9.5px;font-weight:700;letter-spacing:.2px;line-height:1.45;color:rgba(254,243,199,.9)}
+.ta-arrow{flex:0 0 26px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.24);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;transition:transform .25s ease,background-color .2s ease}
+.ta-head[aria-expanded="true"] .ta-arrow{transform:rotate(180deg);background:rgba(255,255,255,.3)}
+
+/* progres keseluruhan */
+.ta-prog{position:relative;z-index:2;padding:0 14px 12px}
+.ta-ptrack{height:5px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}
+.ta-ptrack i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#fde68a,#fcd34d);transform-origin:left center;transform:scaleX(0);transition:transform .3s ease}
+.ta-ptxt{display:flex;justify-content:space-between;gap:8px;margin-top:5px;font-size:10px;font-weight:600;color:rgba(255,255,255,.8)}
+.ta-ptxt b{font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.ta-ptxt [data-ta-pct]{font-weight:800;color:#fde68a;font-variant-numeric:tabular-nums}
+
+/* isi */
+.ta-body{position:relative;z-index:2;background:var(--bg);border-radius:0 0 22px 22px;padding:10px}
+.ta-body:not([hidden]),.ta-sb:not([hidden]){animation:taIn .16s ease-out both}
+@keyframes taIn{from{opacity:0}to{opacity:1}}
+.ta-bin{display:flex;flex-direction:column;gap:8px}
+
+/* bagian & subkategori (dapat dibuka/ditutup) */
+.ta-sec,.ta-sub{background:var(--card);border:1px solid var(--border2);border-radius:16px;overflow:hidden}
+.ta-sec{box-shadow:0 1px 3px rgba(10,40,120,.06)}
+.ta-sub{border-radius:13px;background:#f6fbfa;border-color:#cfe8e4}
+.ta-sub3{background:#fff;border-color:#d7e9e6}
+.ta-sh{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:9px 12px;background:none;border:0;cursor:pointer;text-align:left;color:var(--text)}
+.ta-no{flex:0 0 34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:800;color:var(--ta-ink);background:#d9f5ef;border:1px solid #a7e3d8;font-variant-numeric:tabular-nums}
+.ta-sec>.ta-sh .ta-no{flex-basis:46px;width:46px}
+.ta-no .mi{width:14px;height:14px;fill:currentColor}
+.ta-no b{font-size:11px}
+.ta-st{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.ta-st b{font-size:11.5px;font-weight:800;letter-spacing:.2px;line-height:1.25;color:var(--text)}
+.ta-sub .ta-st b{font-size:11px}
+.ta-st small{font-size:10px;font-weight:500;line-height:1.3;color:var(--muted)}
+.ta-cnt{flex:0 0 auto;min-width:44px;text-align:right;font-size:11px;font-weight:800;color:var(--ta-a);font-variant-numeric:tabular-nums}
+.ta-chev{flex:0 0 14px;width:14px;height:14px;position:relative}
+.ta-chev::before{content:'';position:absolute;left:2px;top:3px;width:7px;height:7px;border-right:2px solid var(--ta-a);border-bottom:2px solid var(--ta-a);transform:rotate(45deg);transition:transform .2s ease}
+.ta-sh[aria-expanded="true"] .ta-chev::before{transform:rotate(-135deg);top:5px}
+.ta-sec.is-done>.ta-sh .ta-cnt,.ta-sub.is-done>.ta-sh .ta-cnt,.ta-gc{color:var(--ta-a)}
+.ta-sec.is-done>.ta-sh .ta-no,.ta-sub.is-done>.ta-sh .ta-no{background:var(--ta-a);border-color:var(--ta-a);color:#fff}
+.ta-sb{padding:2px 10px 10px}
+.ta-subs{display:flex;flex-direction:column;gap:7px;margin-top:6px}
+.ta-bar{display:block;height:3px;border-radius:99px;background:#d6ece8;overflow:hidden;margin:0 2px 8px}
+.ta-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--ta-a),var(--ta-a2));transform-origin:left center;transform:scaleX(0);transition:transform .3s ease}
+
+/* grup (mis. Penataan dan perlengkapan / Pembersihan akhir) */
+.ta-grp+.ta-grp{margin-top:10px}
+.ta-gl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 2px 6px;font-size:9.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--ta-ink)}
+.ta-gl .ta-cnt{font-size:10px;min-width:36px}
+.ta-items{display:flex;flex-direction:column;gap:6px}
+
+/* baris checklist — satu pekerjaan = satu checkbox. Tinggi minimum tetap; tidak ada transform/scale pada baris. */
+.ta-item{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:8px 12px;background:var(--card);border:1px solid var(--border2);border-radius:12px;cursor:pointer;text-align:left;color:var(--text);user-select:none;transition:background-color .15s ease,border-color .15s ease}
+.ta-item:hover{border-color:#8fd5c9}
+.ta-item[aria-checked="true"]{background:#ecfbf7;border-color:#7dd3c4}
+.ta-cb{flex:0 0 26px;width:26px;height:26px;border-radius:8px;border:2px solid #7fb9b1;background:#fff;display:flex;align-items:center;justify-content:center;transition:background-color .15s ease,border-color .15s ease}
+.ta-cb svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:18;stroke-dashoffset:18;transition:stroke-dashoffset .18s ease}
+.ta-item[aria-checked="true"] .ta-cb{background:var(--ta-a);border-color:var(--ta-a)}
+.ta-item[aria-checked="true"] .ta-cb svg{stroke-dashoffset:0}
+.ta-lb{flex:1;min-width:0;font-size:12.5px;font-weight:600;line-height:1.35;color:var(--text);transition:color .15s ease}
+.ta-item[aria-checked="true"] .ta-lb{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(15,118,110,.45)}
+.ta-cb.ta-pop{animation:taPop .22s ease-out}
+@keyframes taPop{0%{transform:scale(.82)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+
+.ta-card.is-done{border-color:rgba(252,211,77,.6)}
+@media (min-width:700px){
+  .ta-title{font-size:18px}.ta-lb{font-size:13px}.ta-item{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  .ta-card *,.ta-card *::before{animation:none!important;transition:none!important}
+}
+
+/* Rentang tanggal 21–30 NOV: satu baris di layar sempit; bila tetap tidak muat, putus hanya di tanda "–" (spasi dalam tanggal tak terputus) */
+@media (max-width:420px){.ta-chip:nth-child(1){font-size:9px;letter-spacing:.05px;padding:2px 8px}}
+
+/* ═══ 30 NOVEMBER — hari pengulangan seluruh tugas + upload konten di setiap branding ═══
+   Memakai kelas yang sama dengan daftar asli (.ta-sec/.ta-sub/.ta-item); di sini hanya pembeda blok, penanda, dan kunci upload. */
+.ta-d30{border-color:rgba(245,158,11,.55);background:linear-gradient(180deg,#fffbeb 0,var(--card) 64px);box-shadow:0 2px 8px rgba(180,120,10,.12)}
+.ta-d30>.ta-sh .ta-no{background:#fde68a;border-color:#f5c542;color:#78350f}
+.ta-d30.is-done>.ta-sh .ta-no{background:var(--ta-a);border-color:var(--ta-a);color:#fff}
+.ta-d30>.ta-sb>.ta-bar{background:#f7e3b0}
+.ta-d30>.ta-sb>.ta-bar i{background:linear-gradient(90deg,#f59e0b,#fcd34d)}
+.ta-note{margin:0 2px 8px;padding:8px 10px;border-radius:10px;background:#fff7e0;border:1px solid #f3dc9a;font-size:10.5px;font-weight:600;line-height:1.4;color:#6b4a08}
+.ta-hist{margin:0 2px 8px;font-size:10.5px;font-weight:700;line-height:1.35;color:var(--ta-a);font-variant-numeric:tabular-nums}
+.ta-d30h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 2px 7px;padding:6px 10px;border-radius:9px;background:#e6f6f3;border-left:3px solid var(--ta-a);font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--ta-ink)}
+.ta-d30h .ta-cnt{font-size:10.5px;min-width:36px}
+.ta-reps{margin-top:0}
+.ta-ug+.ta-ug{margin-top:10px}
+/* checklist upload: nama + baris waktu (tinggi tetap agar baris tidak bergeser saat dicentang) */
+.ta-item.ta-up{min-height:54px}
+.ta-item.ta-up .ta-lb{display:flex;flex-direction:column;gap:1px}
+.ta-item.ta-up[aria-checked="true"] .ta-lb{text-decoration:none}
+.ta-item.ta-up[aria-checked="true"] .ta-nm{text-decoration:line-through;text-decoration-color:rgba(15,118,110,.45)}
+.ta-tm{display:block;min-height:12px;font-size:9.5px;font-weight:700;line-height:12px;letter-spacing:.2px;color:var(--ta-a);font-variant-numeric:tabular-nums}
+.ta-item.ta-locked{opacity:.6;cursor:not-allowed;background:#f4f6f6}
+.ta-item.ta-locked:hover{border-color:var(--border2)}
+@media (max-width:420px){.ta-d30h{font-size:9.5px;letter-spacing:.4px}}
+
+/* ═══ 21–29 NOV — MASA PERSIAPAN (informasi, bukan checklist) + penanda 30 NOV (eksekusi) ═══ */
+.ta-prep{margin:0 0 10px;padding:11px 12px;border-radius:14px;border:1px solid #bfe3dd;background:linear-gradient(180deg,#effaf8 0,var(--card) 100%)}
+.ta-prep-h{display:flex;align-items:center;gap:10px}
+.ta-prep-h .ta-ico{flex:0 0 auto}
+.ta-prep-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ta-prep-t b{font-size:11.5px;font-weight:800;letter-spacing:.5px;color:var(--ta-a);line-height:1.3}
+.ta-prep-t small{font-size:10.5px;font-weight:600;line-height:1.4;color:#41615c}
+.ta-prep-p{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.ta-prep-p span{padding:5px 10px;border-radius:999px;background:#fff;border:1px solid #bfe3dd;font-size:9.5px;font-weight:800;letter-spacing:.6px;color:var(--ta-a)}
+.ta-d29h{margin-top:4px}
+
+/* ═══ FASE PERSIAPAN DAN EKSEKUSI — checklist HARIAN DAY 1–10 (1–10 DES 2026): navigasi tanggal, panel hari, hitungan pemanasan ═══ */
+.ta-eval .ta-prep-t b{letter-spacing:.4px}
+.ta-dnav{display:flex;gap:6px;margin:0 -2px 8px;padding:2px 2px 6px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.ta-dnav::-webkit-scrollbar{display:none}
+.ta-dchip{flex:0 0 auto;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:56px;min-height:66px;padding:6px 4px;border-radius:14px;background:var(--card);border:1px solid var(--border2);color:var(--ta-ink);cursor:pointer;text-align:center;transition:background-color .15s ease,border-color .15s ease}
+.ta-dchip small{font-size:8.5px;font-weight:800;letter-spacing:.8px;color:#41615c}
+.ta-dchip b{font-size:18px;font-weight:800;line-height:1.05;color:var(--ta-a)}
+.ta-dchip i{font-style:normal;font-size:8.5px;font-weight:800;letter-spacing:.8px;color:#41615c}
+.ta-dchip .ta-dcc{min-width:0;margin-top:2px;font-size:9px;font-weight:800;color:#41615c}
+.ta-dchip.is-today{border-color:var(--ta-a2);box-shadow:0 0 0 1px var(--ta-a2) inset}
+.ta-dchip.is-sel{background:var(--ta-a);border-color:var(--ta-a)}
+.ta-dchip.is-sel small,.ta-dchip.is-sel i,.ta-dchip.is-sel .ta-dcc{color:rgba(255,255,255,.85)}
+.ta-dchip.is-sel b{color:#fff}
+.ta-dchip.is-done:not(.is-sel){background:#e6f6f3;border-color:#7fb9b1}
+.ta-day{display:block}
+.ta-day[hidden]{display:none}
+.ta-dh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 2px 6px}
+.ta-dht{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ta-dht b{font-size:11.5px;font-weight:800;letter-spacing:.5px;line-height:1.3;color:var(--ta-ink)}
+.ta-dht small{font-size:9.5px;font-weight:700;letter-spacing:.5px;color:#41615c}
+.ta-glt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ta-glt b{font-size:9.5px;font-weight:800;letter-spacing:.7px;line-height:1.3}
+.ta-glt small{font-size:9.5px;font-weight:700;letter-spacing:.3px;text-transform:none;line-height:1.35;color:#41615c}
+.ta-wu{display:flex;align-items:center;gap:10px;margin:0 2px 10px;padding:8px 10px;border-radius:12px;background:#fff7e0;border:1px solid #f3dc9a}
+.ta-wun{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}
+.ta-wun i{font-style:normal;font-size:8px;font-weight:800;letter-spacing:1.2px;color:#6b4a08}
+.ta-wun b{font-size:15px;font-weight:800;color:#92400e}
+.ta-wun em{font-style:normal;font-size:10px;font-weight:700;opacity:.75}
+.ta-wu small{font-size:10px;font-weight:600;line-height:1.4;color:#6b4a08}
+.ta-warm .ta-gl{color:#92400e}
+
+/* ═══ BAGIAN 7 — PEMBUATAN KONTEN (Tahap 5): 10 akun berurutan · 3 slot + tambahan · penguncian ═══
+   Kelompok khusus di bawah daftar harian. Area sentuh ≥ 46 px; input judul 16 px (tidak memicu zoom); tanpa transform pada baris. */
+.ta-kon{margin-top:12px;border-radius:16px;border:1px solid #bfe3dd;background:linear-gradient(180deg,#effaf8 0,var(--card) 96px);overflow:hidden}
+.ta-kh{display:flex;align-items:center;gap:10px;width:100%;min-height:62px;padding:10px 12px 6px;background:none;border:0;cursor:pointer;text-align:left;color:var(--text)}
+.ta-kh .ta-ico{flex:0 0 40px;width:40px;height:40px;border-radius:12px;background:#d9f5ef;border:1px solid #a7e3d8;box-shadow:none}
+.ta-kh .ta-ico .mi{width:22px;height:22px;color:var(--ta-a)}
+.ta-kht{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ta-kht b{font-size:11.5px;font-weight:800;letter-spacing:.5px;color:var(--ta-a);line-height:1.3}
+.ta-kht small{font-size:10.5px;font-weight:600;line-height:1.35;color:#41615c}
+.ta-kon>.ta-bar{margin:0 12px 8px}
+.ta-kbody{padding:2px 10px 10px}
+.ta-kinfo{margin:0 2px 8px;padding:8px 10px;border-radius:10px;background:#fff7e0;border:1px solid #f3dc9a;font-size:10.5px;font-weight:600;line-height:1.4;color:#6b4a08}
+.ta-kaccs{display:flex;flex-direction:column;gap:8px}
+.ta-ka{border-radius:14px;border:1px solid var(--border2);background:var(--card);overflow:hidden}
+.ta-ka[data-state="active"]{border-color:#2dd4bf;box-shadow:0 0 0 2px rgba(45,212,191,.22)}
+.ta-ka[data-state="done"]{border-color:#7dd3c4;background:#f3fcfa}
+.ta-ka[data-state="locked"]{background:#f4f6f6;border-style:dashed}
+.ta-kah{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:8px 12px;background:none;border:0;cursor:pointer;text-align:left;color:var(--text)}
+.ta-ka[data-state="locked"] .ta-kah{cursor:not-allowed}
+.ta-kno{flex:0 0 34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--ta-ink);background:#d9f5ef;border:1px solid #a7e3d8;font-variant-numeric:tabular-nums}
+.ta-ka[data-state="active"] .ta-kno{background:var(--ta-a);border-color:var(--ta-a);color:#fff}
+.ta-ka[data-state="done"] .ta-kno{background:var(--ta-a2);border-color:var(--ta-a);color:#fff}
+.ta-ka[data-state="locked"] .ta-kno{background:#e5e9e9;border-color:#cfd6d6;color:#7b8888}
+.ta-kst{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.ta-kst b{font-size:12px;font-weight:800;letter-spacing:.2px;line-height:1.25;color:var(--text);overflow-wrap:anywhere}
+.ta-kst small{font-size:10px;font-weight:600;line-height:1.3;color:var(--muted)}
+.ta-kst .ta-kwhy{color:#8a5a00}
+.ta-ka[data-state="locked"] .ta-kst b{color:#6b7878}
+.ta-kchip{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:99px;font-size:9px;font-weight:800;letter-spacing:.6px;white-space:nowrap;background:#d9f5ef;color:var(--ta-ink)}
+.ta-ka[data-state="active"] .ta-kchip{background:var(--ta-gold);color:#5b3b00}
+.ta-ka[data-state="locked"] .ta-kchip{background:#e5e9e9;color:#6b7878}
+.ta-ka[data-state="done"] .ta-kchip{background:var(--ta-a);color:#fff}
+.ta-lk{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.ta-kcc{min-width:34px}
+.ta-ka[data-state="locked"] .ta-chev{visibility:hidden}
+.ta-kab{padding:2px 10px 10px}
+.ta-krows{display:flex;flex-direction:column;gap:7px}
+.ta-kr{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 8px;border-radius:12px;border:1px solid var(--border2);background:var(--card)}
+.ta-kr:focus-within{border-color:#2dd4bf}
+.ta-kc{flex:0 0 46px;width:46px;height:46px;display:flex;align-items:center;justify-content:center;background:none;border:0;cursor:pointer;padding:0}
+.ta-kc:disabled{cursor:not-allowed;opacity:.5}
+.ta-kc .ta-cb{flex:0 0 26px}
+.ta-kc[aria-checked="true"] .ta-cb{background:var(--ta-a);border-color:var(--ta-a)}
+.ta-kc[aria-checked="true"] .ta-cb svg{stroke-dashoffset:0}
+.ta-kc:disabled .ta-cb{background:#eef1f1;border-color:#c5cccc}
+.ta-kf{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ta-kl{font-size:10px;font-weight:800;letter-spacing:.7px;color:var(--ta-a);line-height:1.3}
+.ta-kl em{font-style:normal;font-weight:600;letter-spacing:.1px;color:var(--muted)}
+.ta-kl .ta-ktag{margin-left:2px;padding:1px 6px;border-radius:99px;background:#fff3cf;color:#7a5200;font-size:8.5px;font-weight:800;letter-spacing:.5px}
+.ta-kt{width:100%;min-width:0;height:36px;padding:0 10px;border-radius:9px;border:1px solid #cfe8e4;background:#fff;color:var(--text);font-weight:600;font-size:16px;line-height:1.2;font-family:inherit;outline:0;-webkit-appearance:none;appearance:none}
+.ta-kt::placeholder{color:#9bb0ad;font-weight:500}
+.ta-kt:focus{border-color:#2dd4bf;box-shadow:0 0 0 2px rgba(45,212,191,.2)}
+.ta-kt:disabled{background:#f1f3f3;color:#8a9696}
+.ta-kt.is-ok{border-color:#16a34a}
+.ta-kt.is-err{border-color:#dc2626}
+.ta-kc[aria-checked="true"]~.ta-kf .ta-kt{color:var(--muted)}
+.ta-kdel{flex:0 0 40px;width:40px;height:40px;border-radius:50%;border:1px solid #e3c2c2;background:#fff5f5;color:#b42323;font-size:20px;line-height:1;cursor:pointer}
+.ta-kdel[hidden]{display:none}
+.ta-kadd{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:9px;border-radius:12px;border:1.5px dashed var(--ta-a);background:#e6f6f3;color:var(--ta-a);font-size:12px;font-weight:800;letter-spacing:.6px;cursor:pointer}
+.ta-kadd b{font-size:16px;line-height:1}
+.ta-kadd:disabled{border-color:#c5cccc;background:#f1f3f3;color:#8a9696;cursor:not-allowed}
+.ta-kaddn{display:block;margin:5px 2px 0;font-size:10px;font-weight:600;color:var(--muted);min-height:0}
+.ta-kaddn:empty{display:none}
+
+/* Tahap 6 — penanda tautan Content Book pada baris konten (Siap Upload ≠ TERBIT) */
+.ta-kl .ta-klink{margin-left:3px;padding:1px 6px;border-radius:99px;font-size:8.5px;font-weight:800;letter-spacing:.5px;font-style:normal;background:#e8eef7;color:#33527a;white-space:nowrap}
+.ta-kl .ta-klink[hidden]{display:none}
+.ta-kl .ta-klink[data-s="ready"]{background:#fff3cf;color:#7a5200}
+.ta-kl .ta-klink[data-s="pub"]{background:var(--ta-a);color:#fff}
+.ta-kl .ta-klink[data-s="dup"]{background:#fde8e8;color:#a32020}
+
+/* ═══ TAHAP 1 — DAY 1 (1 DES 2026) = riwayat penyelesaian: catatan kecil + centang tidak interaktif (tampilan centang tetap sama) ═══ */
+.ta-hn{display:flex;flex-direction:column;gap:2px;margin:0 2px 10px;padding:8px 10px;border-radius:12px;background:#ecfbf7;border:1px solid #7dd3c4}
+.ta-hn[hidden]{display:none}
+.ta-hn b{font-size:9px;font-weight:800;letter-spacing:1.2px;color:#0f766e}
+.ta-hn small{font-size:10px;font-weight:600;line-height:1.4;color:#115e59}
+.ta-item.ta-hist{cursor:default}
+.ta-item.ta-hist:hover{border-color:#7dd3c4}
+
+/* ═══ TAHAP 3 — kartu BAGIAN (antrean DAY 3): nomor · nama · deskripsi · progres · dropdown; terkunci berurutan ═══ */
+.ta-bqs-wrap{display:flex;flex-direction:column;gap:10px}
+.ta-bq{border-radius:16px;border:1px solid var(--border2);background:var(--card);overflow:hidden}
+.ta-bq[data-state="active"]{border-color:#2dd4bf;box-shadow:0 0 0 2px rgba(45,212,191,.22)}
+.ta-bq[data-state="done"]{border-color:#7dd3c4;background:#f3fcfa}
+.ta-bq[data-state="locked"]{background:#f4f6f6;border-style:dashed}
+.ta-bqh{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;padding:10px 12px;background:none;border:0;cursor:pointer;text-align:left;color:var(--text)}
+.ta-bqn{position:relative;flex:0 0 44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#d9f5ef;border:1px solid #a7e3d8}
+.ta-bqn .mi{width:20px;height:20px;color:var(--ta-a)}
+.ta-bqn b{position:absolute;right:-5px;bottom:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--ta-a);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.ta-bq[data-state="active"] .ta-bqn{background:#b8efe5;border-color:#2dd4bf}
+.ta-bq[data-state="done"] .ta-bqn b{background:var(--ta-a2)}
+.ta-bq[data-state="locked"] .ta-bqn{background:#e5e9e9;border-color:#cfd6d6}
+.ta-bq[data-state="locked"] .ta-bqn .mi{color:#7b8888}
+.ta-bq[data-state="locked"] .ta-bqn b{background:#9aa6a6}
+.ta-bqt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ta-bqt b{font-size:12px;font-weight:800;letter-spacing:.2px;line-height:1.25;color:var(--text);overflow-wrap:anywhere}
+.ta-bqt small{font-size:10px;font-weight:600;line-height:1.3;color:var(--muted)}
+.ta-bqt .ta-bqw{color:#8a5a00}
+.ta-bq[data-state="locked"] .ta-bqt b{color:#6b7878}
+.ta-bqr{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.ta-bqs{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:99px;font-size:9px;font-weight:800;letter-spacing:.6px;white-space:nowrap;background:#d9f5ef;color:var(--ta-ink)}
+.ta-bq[data-state="active"] .ta-bqs{background:var(--ta-gold);color:#5b3b00}
+.ta-bq[data-state="locked"] .ta-bqs{background:#e5e9e9;color:#6b7878}
+.ta-bq[data-state="done"] .ta-bqs{background:var(--ta-a);color:#fff}
+.ta-bq[data-state="warm"] .ta-bqs{background:#fff3cf;color:#7a5200}
+.ta-bqr .ta-cnt{min-width:34px;text-align:right}
+.ta-bqh .ta-chev{display:none}
+.ta-bqh::after{content:'';flex:0 0 8px;width:8px;height:8px;margin-left:2px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s}
+.ta-bqh[aria-expanded="true"]::after{transform:rotate(-135deg)}
+.ta-bqb{padding:2px 10px 12px}
+.ta-bqb[hidden]{display:none}
+.ta-bq .ta-item[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
+.ta-bqnote{margin:10px 2px 0;padding:8px 10px;border-radius:10px;background:#fff7e0;border:1px solid #f3dc9a;font-size:10.5px;font-weight:600;line-height:1.4;color:#6b4a08}
+.ta-qn{display:flex;flex-direction:column;gap:2px;margin:0 2px 10px;padding:10px 12px;border-radius:12px;background:#f4f6f6;border:1px dashed #cfd6d6}
+.ta-qn b{font-size:9px;font-weight:800;letter-spacing:1.2px;color:#6b7878}
+.ta-qn small{font-size:10.5px;font-weight:600;line-height:1.4;color:#6b7878}
+.ta-kon.ta-b7l::before{content:"TERKUNCI — selesaikan BAGIAN " attr(data-b7wait) " dahulu (pembuatan konten ikut BAGIAN 7)";display:block;margin:8px 12px 0;padding:6px 10px;border-radius:10px;background:#f4f6f6;border:1px dashed #cfd6d6;font-size:10px;font-weight:700;line-height:1.35;color:#6b7878}
+.ta-kon.ta-b7l .ta-kc[aria-checked="false"]{opacity:.5;cursor:not-allowed}
+
+/* ═══ TAHAP 4 — antrean dinamis: kartu RIWAYAT (hari lampau) + catatan lanjutan ═══ */
+.ta-bq[data-state="hist"]{border-color:#7dd3c4;background:#f3fcfa}
+.ta-bq[data-state="hist"] .ta-bqn b{background:var(--ta-a2)}
+.ta-bq[data-state="hist"] .ta-bqs{background:#d9f5ef;color:var(--ta-ink)}
+.ta-bq[data-state="hist"] .ta-item[aria-disabled="true"]{opacity:1;cursor:default}
+.ta-bqt .ta-bqc{color:#0f766e}
+.ta-bqt .ta-bqc[hidden],.ta-bqt .ta-bqw[hidden]{display:none}
